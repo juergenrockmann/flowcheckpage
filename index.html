@@ -131,7 +131,8 @@ section.plain { padding: clamp(80px, 17vh, 180px) var(--pad) }
 
 .facts { margin: 56px 0 0; border-top: 1.5px solid var(--ink) }
 .facts div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px 40px; padding: 22px 0; border-bottom: 1px solid var(--line) }
-.facts dt { font-weight: 700; font-size: 21px; letter-spacing: -.015em }
+.facts dt { display: flex; gap: 16px; align-items: center; align-self: start; font-weight: 700; font-size: 21px; letter-spacing: -.015em }
+.facts svg { flex: none; width: 28px; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .facts dd { margin: 0; color: var(--ink-soft); max-width: 44em }
 
 .summary { margin-top: clamp(70px, 14vh, 140px) }
@@ -318,12 +319,12 @@ Error: locator.click: Timeout 3000ms exceeded.
   <h2>Runs on your side.</h2>
   <p class="lead">FlowCheck starts with Docker on your own computer or server. You decide which websites it checks and who has access.</p>
   <dl class="facts">
-    <div><dt>Your data</dt><dd>Journeys, results and screenshots are stored in your installation. Credentials are stored encrypted and never shown again.</dd></div>
-    <div><dt>Your team</dt><dd>Sign in with Keycloak or Authentik. Roles define per project who can read, edit or administer.</dd></div>
-    <div><dt>APIs as well</dt><dd>API checks cover status, response time, headers and content, with the same schedule and the same alerts.</dd></div>
-    <div><dt>Reusable</dt><dd>Record a login once and use it in many journeys. When it changes, you adjust it in one place.</dd></div>
-    <div><dt>AI is optional</dt><dd>Recording, running and evaluating work without it. If you use the assistant, your description and the pages it visits are sent to the provider you chose.</dd></div>
-    <div><dt>Good to know</dt><dd>Checks use Chromium. File uploads, browser dialogs and additional tabs cannot be recorded yet.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>Your data</dt><dd>Journeys, results and screenshots are stored in your installation. Credentials are stored encrypted and never shown again.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.600 2.900-6 6.5-6s6.5 2.4 6.5 6M15.5 4.800a3.5 3.5 0 0 1 0 6.4M18 14.600c2.200.8 3.5 2.800 3.5 5.4"/></svg>Your team</dt><dd>Sign in with Keycloak or Authentik. Roles define per project who can read, edit or administer.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5c-2.5 0-3 1.200-3 3v2.3c0 1.7-.8 2.7-2.5 3.200 1.7.5 2.5 1.5 2.5 3.200v2.3c0 1.800.5 3 3 3M15.5 3.5c2.5 0 3 1.200 3 3v2.3c0 1.7.8 2.7 2.5 3.200-1.7.5-2.5 1.5-2.5 3.200v2.3c0 1.800-.5 3-3 3M9 12h.01M12 12h.01M15 12h.01"/></svg>APIs as well</dt><dd>API checks cover status, response time, headers and content, with the same schedule and the same alerts.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9.5a4 4 0 0 1 4-4h11.5M16 2l3.5 3.5L16 9M20 13v1.5a4 4 0 0 1-4 4H4.5M8 22l-3.5-3.5L8 15"/></svg>Reusable</dt><dd>Record a login once and use it in many journeys. When it changes, you adjust it in one place.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4c.9 5 2.5 6.600 7.5 7.5-5 .9-6.600 2.5-7.5 7.5-.9-5-2.5-6.600-7.5-7.5 5-.9 6.600-2.5 7.5-7.5ZM19 2.5v5M21.5 5h-5M19.5 17.5v4M21.5 19.5h-4"/></svg>AI is optional</dt><dd>Recording, running and evaluating work without it. If you use the assistant, your description and the pages it visits are sent to the provider you chose.</dd></div>
+    <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>Good to know</dt><dd>Checks use Chromium. File uploads, browser dialogs and additional tabs cannot be recorded yet.</dd></div>
   </dl>
 
   <div class="summary" id="summary" hidden>
