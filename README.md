@@ -9,6 +9,7 @@ scene is drawn with Three.js.
 | Path | Content |
 | --- | --- |
 | `index.html` | Texts, layout and styles |
+| `favicon.svg` | Icon of the browser tab |
 | `src/timeline.js` | Clock, time line and length of the story |
 | `src/choreography.js` | Which bag is where at which moment |
 | `src/scene.js`, `src/bag.js` | The 3D scene, its camera and the bags |
