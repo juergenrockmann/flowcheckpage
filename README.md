@@ -12,10 +12,28 @@ scene is drawn with Three.js.
 | `favicon.svg` | Icon of the browser tab |
 | `src/timeline.js` | Clock, time line and length of the story |
 | `src/choreography.js` | Which bag is where at which moment |
-| `src/scene.js`, `src/bag.js` | The 3D scene, its camera and the bags |
+| `src/scene.js` | Camera, light and movement of the 3D scene |
+| `src/bag.js`, `src/monitor.js`, `src/table.js`, `src/beans.js`, `src/shop-button.js` | The things in the scene |
+| `src/studio.js` | Lamps of the photo studio that light the scene |
+| `model` | Calculates shapes and surfaces. Not part of the page |
+| `src/models` | Results of `model`. Do not edit |
 | `src/tour.js` | Chapters of the video |
 | `story.js` | Built from `src`, contains Three.js and the shop pages. Do not edit |
 | `stills` | Pictures of the scene for browsers without WebGL, without the script or with reduced motion |
+
+## Realistic things
+
+Shapes and surfaces are calculated instead of drawn, so no pictures of others are used. One unit is 195 mm, the height
+of a real bag for 250 g of coffee.
+
+- `model/foil.js` simulates the bag: foil that bends but does not stretch, filled with beans that need a fixed space.
+- `model/bag.js` stores the fine result as pictures on a simpler shape. It adds the weld seam, zipper, valve and label.
+- `model/wood.js` cuts the oak boards out of simulated trunks with year rings and pores. `model/plaster.js` makes the
+  plinths.
+
+`npm run build:models` calculates everything again in about twenty seconds. The result is always the same.
+
+## Building
 
 After a change in `src`, build and commit `story.js`:
 

@@ -1,34 +1,29 @@
 import {
   AmbientLight,
-  CanvasTexture,
   DirectionalLight,
-  ExtrudeGeometry,
-  Group,
-  HemisphereLight,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
+  NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
   Scene,
-  Shape,
-  SRGBColorSpace,
-  TextureLoader,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import { createBagFactory } from './bag.js'
+import { createBeans } from './beans.js'
 import { stageAt } from './choreography.js'
+import { createMonitor, loadPages } from './monitor.js'
+import { createShopButton } from './shop-button.js'
+import { createStudioLight } from './studio.js'
+import { createFloor, createTableFactory, FLOOR } from './table.js'
 import { ease, mix, nightAt } from './timeline.js'
-import shopPage from './pages/shop.webp'
-import cartPage from './pages/cart.webp'
-import brokenCartPage from './pages/cart-broken.webp'
-import orderPage from './pages/order.webp'
 
 const MAX_PIXEL_RATIO = 1.75
 const LANE = 0.75
 const STATIONS = { shop: 0, cart: 4.2, order: 8.4 }
+const DAY = { studio: 0.62, sun: 2.1 }
+const NIGHT = { studio: 0.08, sun: 0.12, ambient: 0.5 }
+/** The button lies on the floor, which is not as far down as it is thick. */
+const BUTTON_ON_FLOOR = -FLOOR - 0.2
 const GLIDE_HEIGHT = 0.06
 const QUEUE = ['dune', 'harbour', 'fjord', 'harbour', 'dune', 'fjord', 'harbour', 'dune', 'fjord', 'harbour', 'dune']
 
@@ -73,103 +68,6 @@ const NOTES = [
   { id: 'thanks', place: [STATIONS.order, ABOVE, -0.5], from: 9.96, to: 10 },
 ]
 
-function roundedBlock(width, height, depth, radius, material) {
-  const shape = new Shape()
-  const [x, y] = [width / 2, height / 2]
-  shape.moveTo(-x + radius, -y)
-  shape.lineTo(x - radius, -y).quadraticCurveTo(x, -y, x, -y + radius)
-  shape.lineTo(x, y - radius).quadraticCurveTo(x, y, x - radius, y)
-  shape.lineTo(-x + radius, y).quadraticCurveTo(-x, y, -x, y - radius)
-  shape.lineTo(-x, -y + radius).quadraticCurveTo(-x, -y, -x + radius, -y)
-  const bevel = 0.03
-  const geometry = new ExtrudeGeometry(shape, {
-    depth: depth - 2 * bevel,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    bevelSegments: 3,
-    curveSegments: 10,
-  })
-  geometry.translate(0, 0, -depth / 2 + bevel)
-  const mesh = new Mesh(geometry, material)
-  mesh.castShadow = true
-  mesh.receiveShadow = true
-  return mesh
-}
-
-/** A slab that lies flat. Its upper side is at height 0. */
-function slab(width, depth, thickness, radius, material) {
-  const mesh = roundedBlock(width, depth, thickness, radius, material)
-  mesh.rotation.x = -Math.PI / 2
-  mesh.position.y = -thickness / 2
-  return mesh
-}
-
-async function loadPages() {
-  const loader = new TextureLoader()
-  const [shop, cart, brokenCart, order] = await Promise.all(
-    [shopPage, cartPage, brokenCartPage, orderPage].map(async (url) => {
-      const texture = await loader.loadAsync(url)
-      texture.colorSpace = SRGBColorSpace
-      texture.anisotropy = 8
-      return texture
-    }),
-  )
-  return { shop, cart, brokenCart, order }
-}
-
-function browserWindow(texture, x) {
-  const width = 2.5
-  const height = 1.6
-  const frame = roundedBlock(
-    width + 0.14,
-    height + 0.3,
-    0.12,
-    0.09,
-    new MeshStandardMaterial({ color: '#232b3a', roughness: 0.5 }),
-  )
-  const page = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ map: texture }))
-  page.position.set(0, -0.08, 0.066)
-  const window = new Group()
-  window.add(frame, page)
-  ;['#e2572f', '#f2b441', '#4aa873'].forEach((color, index) => {
-    const dot = new Mesh(new PlaneGeometry(0.06, 0.06), new MeshBasicMaterial({ color }))
-    dot.position.set(-width / 2 + 0.06 + index * 0.11, height / 2 + 0.03, 0.066)
-    window.add(dot)
-  })
-  window.position.set(x, 1.14, -0.55)
-  window.userData.page = page.material
-  return window
-}
-
-/** A button of the shop as a bridge: without it, nobody gets to the other side. */
-function buttonBridge(text, x) {
-  const bridge = new Group()
-  bridge.add(
-    slab(1.14, 0.86, 0.16, 0.12, new MeshStandardMaterial({ color: '#3f5fd6', roughness: 0.5 })),
-  )
-  const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 128
-  const context = canvas.getContext('2d')
-  context.font = '700 78px "Avenir Next", "Segoe UI", sans-serif'
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillStyle = '#fff'
-  context.fillText(text, 256, 66)
-  const map = new CanvasTexture(canvas)
-  map.colorSpace = SRGBColorSpace
-  map.anisotropy = 8
-  const label = new Mesh(
-    new PlaneGeometry(1.04, 0.26),
-    new MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-  )
-  label.rotation.x = -Math.PI / 2
-  label.position.set(0, 0.006, 0.26)
-  bridge.add(label)
-  bridge.position.set(x, 0, LANE)
-  return bridge
-}
-
 /** Lets a bag glide along the lane. It lifts off a little, leans into the way and is set down softly. */
 function glide(bag, { from, to, share }, turn = 0) {
   const moving = ease(share, 0, 0.12) * (1 - ease(share, 0.88, 1))
@@ -198,37 +96,43 @@ export async function createStoryScene(canvas) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
-  const [createBag, pages] = await Promise.all([createBagFactory(), loadPages()])
+  renderer.toneMapping = NeutralToneMapping
+  const [createBag, createTable, pages] = await Promise.all([
+    createBagFactory(),
+    createTableFactory(),
+    loadPages(),
+  ])
 
   const scene = new Scene()
-  const camera = new PerspectiveCamera(30, 1, 0.1, 60)
-  const sky = new HemisphereLight('#ffffff', '#c9d2ea', 1.9)
-  const fill = new AmbientLight('#8fa6e8', 0)
-  const sun = new DirectionalLight('#fff3e0', 2.3)
+  scene.environment = createStudioLight(renderer)
+  const camera = new PerspectiveCamera(30, 1, 0.8, 60)
+  const nightLight = new AmbientLight('#8fa6e8', 0)
+  const sun = new DirectionalLight('#fff6ea', DAY.sun)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 1024)
-  sun.shadow.radius = 4
-  sun.shadow.normalBias = 0.02
-  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 4, bottom: -4, near: 1, far: 20 })
-  sun.position.set(0, 7, 6)
+  sun.shadow.mapSize.set(4096, 2048)
+  sun.shadow.radius = 6
+  sun.shadow.normalBias = 0.012
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 4.5, bottom: -4.5, near: 1, far: 22 })
   sun.target.position.set(2.6, 0, 0)
-  scene.add(sky, fill, sun, sun.target)
+  scene.add(nightLight, sun, sun.target)
 
-  const ground = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 })
-  const lane = slab(6.2, 2.6, 0.34, 0.22, ground)
-  lane.position.x = -1.6
-  const middle = slab(3, 2.6, 0.34, 0.22, ground)
-  middle.position.x = STATIONS.cart
-  const end = slab(3, 2.6, 0.34, 0.22, ground)
-  end.position.x = STATIONS.order
-  const windows = {
-    shop: browserWindow(pages.shop, STATIONS.shop),
-    cart: browserWindow(pages.cart, STATIONS.cart),
-    order: browserWindow(pages.order, STATIONS.order),
+  const monitors = {
+    shop: createMonitor(pages.shop, STATIONS.shop),
+    cart: createMonitor(pages.cart, STATIONS.cart),
+    order: createMonitor(pages.order, STATIONS.order),
   }
-  const addToCart = buttonBridge('Add to cart', 2.1)
-  const placeOrder = buttonBridge('Place order', 6.3)
-  scene.add(lane, middle, end, ...Object.values(windows), addToCart, placeOrder)
+  const addToCart = createShopButton('Add to cart', 2.1, LANE)
+  const placeOrder = createShopButton('Place order', 6.3, LANE)
+  scene.add(
+    createFloor(),
+    createTable(6.2, -1.6),
+    createTable(3, STATIONS.cart),
+    createTable(3, STATIONS.order),
+    ...Object.values(monitors),
+    addToCart,
+    placeOrder,
+    createBeans(),
+  )
 
   const firstOrder = createBag('harbour')
   const emilsOrder = createBag('fjord')
@@ -269,19 +173,25 @@ export async function createStoryScene(canvas) {
   }
 
   function deploy({ deployment, buttonFall }) {
-    windows.cart.rotation.y = deployment * Math.PI * 2
-    windows.cart.userData.page.map = deployment < 0.5 ? pages.cart : pages.brokenCart
-    placeOrder.visible = buttonFall < 1.4
-    placeOrder.position.y = -5 * buttonFall * buttonFall
-    placeOrder.rotation.set(buttonFall * 0.5, 0, buttonFall * -0.9)
+    monitors.cart.rotation.y = deployment * Math.PI * 2
+    monitors.cart.userData.show(deployment < 0.5 ? pages.cart : pages.brokenCart)
+    // The button drops to the floor and stays there, a little askew.
+    const depth = Math.min(5 * buttonFall * buttonFall, BUTTON_ON_FLOOR)
+    const tilt = depth / BUTTON_ON_FLOOR
+    placeOrder.position.y = -depth
+    placeOrder.rotation.set(
+      Math.sin(tilt * Math.PI) * 0.35,
+      tilt * 0.3,
+      Math.sin(tilt * Math.PI) * -0.6 - tilt * 0.05,
+    )
   }
 
   function light(storyTime) {
     const night = nightAt(storyTime)
-    sky.intensity = mix(1.9, 0.35, night)
-    sun.intensity = mix(2.3, 0.15, night)
-    fill.intensity = night * 0.7
-    sun.position.x = mix(-2, 6, ease(storyTime, 0, 5))
+    scene.environmentIntensity = mix(DAY.studio, NIGHT.studio, night)
+    sun.intensity = mix(DAY.sun, NIGHT.sun, night)
+    nightLight.intensity = night * NIGHT.ambient
+    sun.position.set(mix(-3.5, 6, ease(storyTime, 0, 5)), 7, 6)
   }
 
   function moveCamera(storyTime, pointer) {

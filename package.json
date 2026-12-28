@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --loader:.webp=dataurl --legal-comments=eof --outfile=story.js"
+    "build:models": "node model/build.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --loader:.webp=dataurl --loader:.bin=binary --legal-comments=eof --outfile=story.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "sharp": "0.35.6",
     "three": "0.188.0"
   }
 }
