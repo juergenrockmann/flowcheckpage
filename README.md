@@ -21,6 +21,23 @@ scene is drawn with Three.js.
 | `story.js` | Built from `src`, contains Three.js and the shop pages. Do not edit |
 | `stills` | Pictures of the scene for browsers without WebGL, without the script or with reduced motion |
 
+## The technical page
+
+`inside.html` follows one test order through the architecture of FlowCheck. The map of the whole architecture
+always stays in view and marks the station that is being read, with its connections. The inside of the station opens
+beside the map, on narrow windows below it. The stations on the map are links to their texts.
+
+| Path | Content |
+| --- | --- |
+| `inside.html` | Texts, layout and styles |
+| `src/inside/map.js` | Programs, stores, stations and their connections |
+| `src/inside/rooms-*.js` | Inside of the stations |
+| `src/inside/main.js`, `src/inside/lens.js` | Current station, playing, and the light between map and station |
+| `inside.js`, `inside` | Built script and pictures for browsers without the script. Do not edit |
+
+After a change in `src/inside`, run `npm run build:inside`. The statements on this page come from the code. Check them
+when the architecture changes. The page is public, so it names neither internal addresses nor versions.
+
 ## Realistic things
 
 Shapes and surfaces are calculated instead of drawn, so no pictures of others are used. One unit is 195 mm, the height

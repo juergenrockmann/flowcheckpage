@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build:models": "node model/build.js",
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --loader:.webp=dataurl --loader:.bin=binary --legal-comments=eof --outfile=story.js"
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022 --loader:.webp=dataurl --loader:.bin=binary --legal-comments=eof --outfile=story.js",
+    "build:inside": "esbuild src/inside/main.js --bundle --minify --format=iife --target=es2022 --outfile=inside.js && node src/inside/stills.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

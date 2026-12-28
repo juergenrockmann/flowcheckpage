@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowCheck from the inside: one test order through the architecture</title>
+<meta name="description" content="Follow one test order through the architecture of FlowCheck: from the pipeline call through queue, browser and check to the release decision.">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+@property --ground { syntax: "<color>"; inherits: true; initial-value: #e8edfb }
+:root {
+  transition: --ground .5s;
+  --ink: #161b24;
+  --ink-soft: #3c4656;
+  --accent: #3f5fd6;
+  --accent-strong: #3450bd;
+  --ground: #e8edfb;
+  --pad: clamp(20px, 4.4vw, 72px);
+  --head: 64px;
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--ground);
+  font: 400 18px/1.55 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+h1, h2 { margin: 0; text-wrap: balance; font-weight: 700 }
+h1 { font-size: clamp(38px, 4.7vw, 80px); line-height: .98; letter-spacing: -.045em }
+h2 { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.04; letter-spacing: -.035em }
+p { margin: 0; text-wrap: pretty }
+a { color: inherit }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px }
+
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  height: var(--head); padding: 0 var(--pad);
+  background: linear-gradient(var(--ground) 45%, transparent);
+}
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; text-decoration: none }
+.brand svg { width: 25px; color: var(--accent) }
+.back { font-size: 16px; font-weight: 650; text-underline-offset: 4px }
+
+/* The text moves, the map stays. */
+.texts { grid-area: 1 / 1 }
+.story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 110px); padding: 0 var(--pad) }
+.overview { grid-area: 1 / 2; position: sticky; top: var(--head); display: grid; align-items: center; height: calc(100svh - var(--head)); padding-bottom: 24px }
+.map { display: block; width: 100%; max-height: calc(100svh - var(--head) - 40px) }
+.intro, .beat { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--head)); padding: 28px 0 }
+.beat { scroll-margin-top: var(--head) }
+.intro .kind { margin: 0 0 16px; color: var(--accent); font-size: clamp(16px, 1.25vw, 19px); font-weight: 650 }
+.intro p { max-width: 25em; margin-top: 26px; color: var(--ink-soft); font-size: clamp(17px, 1.4vw, 21px) }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px }
+.button { padding: 14px 24px; border-radius: 9px; color: #fff; background: var(--accent); font-weight: 650; text-decoration: none }
+.button:hover { background: var(--accent-strong) }
+.kicker { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; font-size: 16px; font-weight: 650 }
+.kicker b { padding: 3px 11px; border-radius: 8px; color: #fff; background: var(--accent) }
+.beat .kicker, .beat .detail { width: min(100%, max(400px, (100svh - 402px) * 640 / 600)) }
+.beat:has(.choice) .detail, .beat:has(.choice) .kicker { width: min(100%, max(400px, (100svh - 456px) * 640 / 600)) }
+.beat p { max-width: 36em; margin-top: 14px; color: var(--ink-soft); font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5 }
+.beat img { display: block; width: 100%; height: auto }
+.detail { position: relative; margin-top: 22px }
+.detail svg { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 24px 60px -34px #161b2480 }
+.choice { display: none; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+.scripted .choice { display: flex }
+.choice button, .replay { padding: 8px 14px; border: 0; border-radius: 9px; background: #fff; font-size: 16px; font-weight: 650 }
+.choice button:hover { background: #ffffffa8 }
+.choice button[aria-pressed="true"] { color: #fff; background: var(--ink) }
+.replay { position: absolute; top: 4%; right: 4%; padding: 6px 11px; color: var(--accent); background: #eef2fc; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s }
+.replay.ready { opacity: 1; pointer-events: auto }
+.replay:hover { background: #dfe6f9 }
+
+.station { cursor: pointer }
+.map .solid { filter: drop-shadow(0 5px 8px #161b241c) }
+.station .shape, .station text, .station .icon { transition: fill .35s, stroke .35s }
+.station:hover .shape { stroke: var(--accent); stroke-width: 2.5px }
+.station[aria-current] .shape { fill: var(--accent) }
+.station[aria-current] text { fill: #fff }
+.station[aria-current] .icon { stroke: #fff }
+.station:focus-visible { outline: none }
+.station:focus-visible .shape { stroke: var(--ink); stroke-width: 4px }
+.way, .missing { opacity: 0; transition: opacity .35s; pointer-events: none }
+.way.past { opacity: .3 }
+.way.on, .separated .missing { opacity: 1 }
+.separated .way { opacity: 0 }
+.lens { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .3s }
+.lens.on { opacity: 1 }
+.lens path { fill: url(#light) }
+.overview, .beat { z-index: 2 }
+.beat { position: relative }
+
+.rest { position: relative; z-index: 3; background: #fff }
+.rest section { max-width: 1360px; margin: 0 auto; padding: clamp(64px, 11vh, 120px) var(--pad) 0 }
+.rest table { width: 100%; margin-top: 44px; border-collapse: collapse; text-align: left }
+.rest th, .rest td { padding: 18px 28px 18px 0; border-top: 1px solid #d5dbea; vertical-align: top; text-wrap: pretty }
+.rest thead th { border: 0; padding-bottom: 10px; color: var(--ink-soft); font-size: 16px; font-weight: 600 }
+.rest tbody th { width: 34%; font-weight: 700 }
+.rest tbody td { color: var(--ink-soft) }
+.rest td:nth-child(2) { width: 26% }
+.rest dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 30px clamp(32px, 5vw, 80px); margin: 44px 0 0 }
+.rest dt { font-size: 21px; font-weight: 700; letter-spacing: -.015em }
+.rest dd { margin: 6px 0 0; color: var(--ink-soft) }
+.rest .limits { max-width: 44em; margin-top: 24px; color: var(--ink-soft) }
+.rest .actions { padding-bottom: clamp(56px, 10vh, 110px) }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 28px var(--pad) 40px; color: var(--ink-soft); font-size: 15px; border-top: 1px solid #d5dbea }
+
+@media (max-width: 900px) {
+  /* The map keeps its place at the top, the text scrolls below it. */
+  .story { display: block }
+  .overview { z-index: 3; height: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 10px; background: var(--ground); box-shadow: 0 12px 18px -16px #161b2466 }
+  .map { max-height: 36svh }
+  .map .note { display: none }
+  .map .named { transform: translateY(9px) }
+  .map text { font-size: 23px }
+  .map .named text { font-size: 21px }
+  .bar { z-index: 4; background: var(--ground) }
+  .intro, .beat { min-height: 0; padding: 28px 0 }
+  .beat { min-height: 56svh; scroll-margin-top: calc(var(--head) + 36svh + 10px) }
+  .beat .kicker, .beat .detail, .beat:has(.choice) .detail, .beat:has(.choice) .kicker { width: 100% }
+  .replay { padding: 4px 9px; font-size: 12px }
+  .lens { display: none }
+  h1 { font-size: 36px }
+  h2 { font-size: 27px }
+  .intro p { margin-top: 14px }
+  .choice { gap: 6px }
+  .choice button { padding: 7px 10px; font-size: 14px }
+  .rest table, .rest tbody, .rest tr, .rest th, .rest td { display: block; width: auto }
+  .rest thead { display: none }
+  .rest tbody th { padding: 20px 0 0 }
+  .rest tbody td { width: auto !important; padding: 6px 0 0; border: 0 }
+  .rest tbody td:nth-child(2)::before { content: "Instead of: " }
+  .rest tbody td:last-child { padding-bottom: 20px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>FlowCheck</a>
+  <a class="back" href="./">The story</a>
+</header>
+
+<svg class="lens" aria-hidden="true"><path d=""/><defs><linearGradient id="light"><stop stop-color="#3f5fd6" stop-opacity=".22"/><stop offset="1" stop-color="#3f5fd6" stop-opacity=".05"/></linearGradient></defs></svg>
+
+<main>
+<div class="story">
+  <nav class="overview" aria-label="Architecture"><svg class="map"></svg></nav>
+  <div class="texts">
+  <section class="intro">
+    <p class="kind">FlowCheck from the inside</p>
+    <h1>One test order, through every component.</h1>
+    <p>FlowCheck orders a coffee to test version 2.4.0 of a shop. The map shows all of FlowCheck. It always stays in view and marks where the order is.</p>
+    <div class="actions"><a class="button" href="#deployments">Follow the order</a></div>
+  </section>
+  <section class="beat" id="overview" data-ground="#e8edfb">
+    <div class="kicker"><span>The whole picture</span></div>
+    <h2>Four programs, two stores.</h2>
+    <p>The frontend serves people, the backend decides, the runner executes and the recorder records. PostgreSQL holds what is true. Redis holds what is waiting and who is signed in.</p>
+    <noscript><img src="inside/map.svg" width="828" height="736" alt="Map of FlowCheck: frontend, backend, Redis, runner, recorder and PostgreSQL, beside your pipeline, your shop and your messages."></noscript>
+  </section>
+  <section class="beat" id="deployments" data-ground="#fbeac4">
+    <div class="kicker"><b>Backend</b><span>Deployments</span></div>
+    <h2>The pipeline speaks first.</h2>
+    <p>FlowCheck does not guess when you deploy. Your pipeline pauses the monitors, deploys and resumes them. At the pause, FlowCheck notes how long each journey usually takes, so it can compare later.</p>
+    <div class="detail"><img loading="lazy" src="inside/deployments.svg" width="640" height="600" alt="The pipeline pauses the monitors, deploys and resumes them. The usual duration is the median of the last five good runs."></div>
+  </section>
+  <section class="beat" id="runs" data-ground="#e8edfb">
+    <div class="kicker"><b>PostgreSQL</b></div>
+    <h2>A run is a row in the database.</h2>
+    <p>Two runs of the same journey would share a cart and distort each other’s times. So PostgreSQL allows only one active run per monitor, no matter how many backends try. The rule is a unique index. It is created once for the whole table, not for every run. A second run waits until the first one has ended.</p>
+    <div class="detail"><img loading="lazy" src="inside/runs.svg" width="640" height="600" alt="Table of runs. A second run of the same monitor waits, because a unique index refuses it."></div>
+  </section>
+  <section class="beat" id="job" data-ground="#e8edfb">
+    <div class="kicker"><b>Backend</b><span>Job</span></div>
+    <h2>The journey becomes a job.</h2>
+    <p>A monitor stores placeholders, never the values of secrets. The backend inserts them just before the run and signs the job. With this signature, a runner can report on this one run and on nothing else.</p>
+    <div class="detail"><img loading="lazy" src="inside/job.svg" width="640" height="600" alt="Placeholders of a journey are replaced, the definition is checked and the job is signed."></div>
+  </section>
+  <section class="beat" id="queue" data-ground="#e8edfb">
+    <div class="kicker"><b>Redis</b></div>
+    <h2>Redis is only the waiting room.</h2>
+    <p>Every organization has its own list, so a runner can be limited to one of them. If Redis loses the queue, PostgreSQL still knows every run and closes those that never started. On a server, Redis keeps nothing on disk.</p>
+    <div class="detail"><img loading="lazy" src="inside/queue.svg" width="640" height="600" alt="Jobs wait in one list per organization until a runner has a free place."></div>
+  </section>
+  <section class="beat" id="guard" data-ground="#e8edfb">
+    <div class="kicker"><b>Runner</b><span>Address</span></div>
+    <h2>Before the browser, a look at the address.</h2>
+    <p>Whoever can enter an address could also try an internal one. The runner resolves the name first and refuses private and local addresses. The browser connects through the same check, so redirects and everything a page loads are covered too.</p>
+    <div class="detail"><img loading="lazy" src="inside/guard.svg" width="640" height="600" alt="The address of the shop passes all checks. An intranet address is refused."></div>
+  </section>
+  <section class="beat" id="search" data-ground="#f9d9db">
+    <div class="kicker"><b>Runner</b><span>Check</span></div>
+    <h2>The button is missing.</h2>
+    <p>The step looks for its selector every 100 ms. If only the technical name changed, up to three other features can still lead to the button. The step never changes itself and says so when that happens.</p>
+    <div class="choice" role="group" aria-label="What happened to the button?"><button type="button" data-variant="there" aria-pressed="false">Button there</button><button type="button" data-variant="renamed" aria-pressed="false">Button renamed</button><button type="button" data-variant="gone" aria-pressed="true">Button gone</button></div>
+    <div class="detail"><img loading="lazy" src="inside/search.svg" width="640" height="600" alt="The selector and the other features find nothing for five seconds, so the step fails."></div>
+  </section>
+  <section class="beat" id="evidence" data-ground="#f9d9db">
+    <div class="kicker"><b>Runner</b><span>Evidence</span></div>
+    <h2>Proof must not cost time.</h2>
+    <p>Pictures show what the customer saw. Waiting for images and taking the picture is left out of the measured time. Errors of the page help to explain a failure, but they never decide about it.</p>
+    <div class="detail"><img loading="lazy" src="inside/evidence.svg" width="640" height="600" alt="Time line of a run. Only the steps count as measured time, the pictures do not."></div>
+  </section>
+  <section class="beat" id="delivery" data-ground="#f9d9db">
+    <div class="kicker"><b>Runner</b><span>Delivery</span></div>
+    <h2>The result survives a restart.</h2>
+    <p>The runner saves the result in Redis before it sends it. If the backend is just restarting, the result waits. The backend locks the run while it stores the result, so a late report cannot overwrite it.</p>
+    <div class="detail"><img loading="lazy" src="inside/delivery.svg" width="640" height="600" alt="The runner keeps the result and repeats the delivery until the backend has stored it."></div>
+  </section>
+  <section class="beat" id="events" data-ground="#f9d9db">
+    <div class="kicker"><b>Backend</b><span>Reactions</span></div>
+    <h2>One result, many reactions.</h2>
+    <p>After the commit, the backend announces the result once. Queue, incident, message and release decision each react in their own way. If a message cannot be sent, the result stays stored and the message is tried again.</p>
+    <div class="detail"><img loading="lazy" src="inside/events.svg" width="640" height="600" alt="The stored result sets off the next run, the incident, the notification and the release decision."></div>
+  </section>
+  <section class="beat" id="decision" data-ground="#f9d9db">
+    <div class="kicker"><b>Backend</b><span>Go or stop</span></div>
+    <h2>Go or stop? Fixed rules decide.</h2>
+    <p>After a deployment, FlowCheck says in one word whether the new version can stay: Go, Review or Stop. This is the release decision. No AI is involved, and only journeys you marked as required can stop a release. The rollback itself is done by your pipeline.</p>
+    <div class="detail"><img loading="lazy" src="inside/decision.svg" width="640" height="600" alt="Four rules in a fixed order. The first one applies, so the decision is Stop and the pipeline rolls back."></div>
+  </section>
+  <section class="beat" id="session" data-ground="#fbeac4">
+    <div class="kicker"><b>Frontend</b></div>
+    <h2>Jonas opens the report.</h2>
+    <p>His browser talks only to the frontend and never sees an access token. The backend checks the token and his role in the project with every request. Hidden buttons are convenience, not protection.</p>
+    <div class="detail"><img loading="lazy" src="inside/session.svg" width="640" height="600" alt="The browser holds a cookie, the frontend server adds the access token and the backend checks the role."></div>
+  </section>
+  <section class="beat" id="boundaries" data-ground="#d9f0e2">
+    <div class="kicker"><span>The whole picture</span></div>
+    <h2>What is not connected matters too.</h2>
+    <p>The runner opens foreign websites. That is why it has no way to PostgreSQL and no database password. The recorder does not reach Redis either. On a server, separate networks enforce this.</p>
+    <noscript><img src="inside/boundaries.svg" width="828" height="736" alt="Map of FlowCheck. There is no connection from the runner to PostgreSQL and none from the recorder to Redis."></noscript>
+  </section>
+  </div>
+</div>
+
+<div class="rest">
+  <section id="decisions">
+    <h2>Decided, and what it replaced.</h2>
+    <table>
+      <thead><tr><th scope="col">FlowCheck does this</th><th scope="col">Instead of this</th><th scope="col">Because</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">PostgreSQL keeps runs apart</th><td>A lock in Redis</td><td>It would be a second truth beside the database and would disappear with Redis.</td></tr>
+      <tr><th scope="row">The backend compares pictures after the run</th><td>Comparing in the runner</td><td>It would occupy a place for runs and slow down the ones beside it.</td></tr>
+      <tr><th scope="row">Other features must all lead to the same element</th><td>A score for similar elements</td><td>Its result is hard to predict and hard to explain.</td></tr>
+      <tr><th scope="row">A changed element is reported</th><td>Repairing the step automatically</td><td>Wrong repairs would add up without anybody noticing.</td></tr>
+      <tr><th scope="row">The runner calculates one-time codes</th><td>Inserting them in the backend</td><td>A code is valid for about 30 seconds and would often expire in the queue.</td></tr>
+      <tr><th scope="row">The page asks for progress every second</th><td>A permanent connection</td><td>One more long-lived signed-in connection for little gain.</td></tr>
+      <tr><th scope="row">PostgreSQL locks decide which backend does scheduled work</th><td>Locks that expire by time</td><td>These locks end with the connection, so a crashed backend blocks nothing.</td></tr>
+      <tr><th scope="row">The pipeline rolls back</th><td>A rollback by FlowCheck</td><td>The pipeline knows how to do it, and what else belongs to it.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Built with known parts.</h2>
+    <dl>
+      <div><dt>Frontend</dt><dd>Nuxt and Vue, with its own server for sessions</dd></div>
+      <div><dt>Backend</dt><dd>Java and Spring Boot</dd></div>
+      <div><dt>Runner and recorder</dt><dd>Node.js and Playwright with Chromium</dd></div>
+      <div><dt>Stores</dt><dd>PostgreSQL and Redis</dd></div>
+      <div><dt>Sign-in</dt><dd>Keycloak or Authentik through OpenID Connect</dd></div>
+      <div><dt>AI assistant, optional</dt><dd>Drafts a monitor that a person reviews. Runs and release decisions never use it</dd></div>
+    </dl>
+    <p class="limits"><strong>Limits today:</strong> Runs use Chromium only and one browser tab at a time. The recorder cannot reach into closed web components, and there are no conditions or branches except optional steps.</p>
+    <div class="actions"><a class="button" href="./">Back to the story</a></div>
+  </section>
+  <footer><span>The shop “Nordkaffee”, its order and all values are examples.</span><span>This page loads nothing from other servers.</span></footer>
+</div>
+</main>
+<script src="inside.js" defer></script>
+</body>
+</html>

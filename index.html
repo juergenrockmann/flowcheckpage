@@ -292,8 +292,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
 <div class="note bad" data-note="orders" aria-hidden="true">No order since 18:02</div>
 <div class="note good" data-note="step-cart" aria-hidden="true">✓ Add to cart</div>
 <div class="note bad" data-note="step-order" aria-hidden="true">✕ Place order</div>
-<div class="note bad" data-note="stop" aria-hidden="true">Release verdict: Stop</div>
-<div class="note good" data-note="go" aria-hidden="true">Release verdict: Go</div>
+<div class="note bad" data-note="stop" aria-hidden="true">Release decision: Stop</div>
+<div class="note good" data-note="go" aria-hidden="true">Release decision: Go</div>
 <div class="note good" data-note="thanks" aria-hidden="true">Order placed</div>
 
 <div class="times" aria-hidden="true"><i></i><b></b><span style="left:0">17:58 <em>Orders</em></span><span style="left:33.33%">18:02 <em>Deployment</em></span><span style="left:66.67%">18:10 <em>Button gone</em></span><span style="left:100%">08:30 <em>No orders</em></span></div>
@@ -367,7 +367,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
     <h2>18:04. The pipeline rolls back.</h2>
     <p>FlowCheck answers “Stop”, so the pipeline brings back the old version on its own. Jonas just gets a message.</p>
     <div class="message"><b>Version 2.4.0: Stop</b>“Order coffee” failed at “Place order”.</div>
-    <img loading="lazy" src="stills/9.webp" width="860" height="640" alt="The test bag waits at the missing button. The release verdict is Stop.">
+    <img loading="lazy" src="stills/9.webp" width="860" height="640" alt="The test bag waits at the missing button. The release decision is Stop.">
   </section>
   <section class="beat">
     <div class="who"><svg aria-hidden="true"><use href="#emil"/></svg><div>Emil<span>gets his coffee</span></div></div>
@@ -448,6 +448,7 @@ FlowCheck: PENDING
       <div><dt>AI is optional</dt><dd>Checks always run without it. If you use the assistant, your description and the pages it visits are sent to the provider you chose.</dd></div>
       <div><dt>Good to know</dt><dd>Checks use Chromium. Uploads use small test files that FlowCheck creates. Browser dialogs cannot be recorded yet.</dd></div>
     </dl>
+    <div class="actions"><a class="button" href="inside.html">See how it works inside</a></div>
   </section>
 
   <section class="closing">
