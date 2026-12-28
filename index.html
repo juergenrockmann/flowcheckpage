@@ -51,7 +51,9 @@ a { color: inherit }
 .live .clock { display: block }
 
 .intro { max-width: 1180px; margin: 0 auto; padding: 56px var(--pad) }
-.intro p { max-width: 34em; margin-top: 26px; color: var(--ink-soft); font-size: clamp(17px, 1.4vw, 21px) }
+.intro .kind { max-width: none; margin: 0 0 16px; color: var(--accent); font-size: clamp(16px, 1.25vw, 19px); font-weight: 650 }
+.intro h1 span { display: block; text-wrap: balance }
+.intro p { max-width: 25em; margin-top: 26px; color: var(--ink-soft); font-size: clamp(17px, 1.4vw, 21px) }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px }
 .button { padding: 14px 24px; border-radius: 9px; color: #fff; background: var(--accent); font-weight: 650; text-decoration: none }
 .button:hover { background: var(--accent-strong) }
@@ -177,7 +179,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .who svg { width: 44px; height: 44px }
   .live .cue { margin-top: 16px }
   .live .intro { justify-content: flex-start; width: auto; padding: 14px var(--pad) 0 }
-  .intro p { margin-top: 14px; line-height: 1.42 }
+  .intro p { max-width: none; margin-top: 14px; line-height: 1.42 }
+  .intro .kind { margin: 0 0 8px }
   .actions { margin-top: 18px }
   .button { padding: 10px 15px; font-size: 16px }
   .introducing .story::before { background: linear-gradient(var(--ground) 44%, transparent 54%) }
@@ -198,6 +201,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .live h1 { font-size: 33px }
   .live .intro { padding-top: 0 }
   .live .intro p { margin-top: 10px; font-size: 15.5px }
+  .live .intro .kind { margin: 0 0 6px }
   .live .actions { margin-top: 12px; gap: 8px }
   .live .button { padding: 9px 12px; font-size: 15px }
   .live .beat p { margin-top: 8px; font-size: 15.5px; line-height: 1.38 }
@@ -297,7 +301,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
 
 <main>
 <section class="intro">
-  <h1>Your checkout is stuck. FlowCheck already told you.</h1>
+  <p class="kind">Monitoring for real customer journeys</p>
+  <h1><span>Your server is online.</span> <span>Can customers still order?</span></h1>
   <p>Record a journey on your website once. FlowCheck then clicks through it on schedule and after every deployment, times every step, and tells you when something fails or slows down. No code needed.</p>
   <div class="actions"><a class="button" href="#tour">Watch the tour</a><a class="button quiet" href="#story">Follow the coffee</a></div>
 </section>
