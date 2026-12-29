@@ -389,7 +389,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
       <figure><img loading="lazy" src="pictures/slowdown.webp" width="2880" height="1800" alt="Duration of the runs over time with a clear rise after a deployment"></figure>
     </div>
     <div class="row">
-      <div><h3>Connect your pipeline</h3><p>It asks FlowCheck after the deployment and gets one word: go, review or stop. The report shows your pages before and after. What happens after a stop is up to you. The example for GitLab CI contains the rollback.</p></div>
+      <div><h3>Connect your pipeline</h3><p>It asks FlowCheck after the deployment and gets one word: go, review or stop. The release report shows your pages before and after. What happens after a stop is up to you. The example for GitLab CI contains the rollback.</p></div>
       <pre tabindex="0"><span>$ ./deploy.sh</span>
 Version 2.4.0 is live
 FlowCheck: PENDING
@@ -402,6 +402,14 @@ FlowCheck: PENDING
     <div class="row">
       <div><h3>See what your customers see</h3><p>The last successful run beside the failed one, with the step and the reason. Your team gets the message by email, Slack, Teams, Mattermost or webhook.</p></div>
       <figure><img loading="lazy" src="pictures/failure.webp" width="2880" height="1800" alt="A failed run with its cause and a comparison of two pictures"></figure>
+    </div>
+    <div class="row">
+      <div><h3>Look back at the week</h3><p>Outages, slow phases and your deployments share one timeline. When something broke minutes after a new version, FlowCheck says so.</p></div>
+      <figure><img loading="lazy" src="pictures/week.webp" width="2880" height="1800" alt="The last seven days: two outages started shortly after a deployment"></figure>
+    </div>
+    <div class="row">
+      <div><h3>Show how the month went</h3><p>How many checks were successful, how often FlowCheck looked, and which outages there were. One view is for your customers, one for your team. Print it or save it as a PDF.</p></div>
+      <figure><img loading="lazy" src="pictures/month.webp" width="2880" height="1800" alt="Report of one month with the share of successful checks for each scenario"></figure>
     </div>
   </section>
 
@@ -433,8 +441,9 @@ FlowCheck: PENDING
       <li><button type="button" data-at="228.6"><span>3:48</span>Reuse steps</button></li>
       <li><button type="button" data-at="235.6"><span>3:55</span>Keep secrets</button></li>
       <li><button type="button" data-at="246.2"><span>4:06</span>See business health</button></li>
-      <li><button type="button" data-at="254.4"><span>4:14</span>Assign roles</button></li>
-      <li><button type="button" data-at="260.6"><span>4:20</span>Keep the overview</button></li>
+      <li><button type="button" data-at="254.8"><span>4:14</span>Report to customers</button></li>
+      <li><button type="button" data-at="267.7"><span>4:27</span>Assign roles</button></li>
+      <li><button type="button" data-at="273.9"><span>4:33</span>Keep the overview</button></li>
     </ol>
     </details>
     </div>
