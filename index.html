@@ -341,7 +341,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
   <section class="beat">
     <div class="who"><svg aria-hidden="true"><use href="#jonas"/></svg><div>Jonas<span>eleven minutes later</span></div></div>
     <h2>“But everything was green.”</h2>
-    <p>And it was. The server answered all night. <strong>Nobody had checked whether a customer can still buy coffee.</strong></p>
+    <p>And it was. The server answered all night. <strong>Nobody had checked whether a customer could still buy coffee.</strong></p>
     <img loading="lazy" src="stills/5.webp" width="860" height="640" alt="The server is online, but the button “Place order” is gone.">
   </section>
   <section class="beat rewind">
@@ -381,15 +381,15 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
   <section>
     <h2>Now do it with your own shop.</h2>
     <div class="row">
-      <div><h3>Click through it once</h3><p>Use your website as your customers do. Every click becomes a step, on a computer, tablet or phone, even behind a login with one-time codes. Or describe the journey in one sentence: the AI assistant proposes the steps, and you decide.</p></div>
+      <div><h3>Click through it once</h3><p>Use your website the way your customers do. Every click becomes a step, on a computer, tablet or phone, even behind a login with one-time codes. Or describe the journey in one sentence: the AI assistant proposes the steps, and you decide.</p></div>
       <figure><img loading="lazy" src="pictures/record.webp" width="2880" height="1800" alt="The recorder shows the shop and the recorded steps"></figure>
     </div>
     <div class="row">
-      <div><h3>Let it run by itself</h3><p>Every 15 minutes, on weekdays at eight, or right after a deployment. Every step is timed, so you also notice when the shop only gets slower.</p></div>
+      <div><h3>Let it run on its own</h3><p>Every 15 minutes, on weekdays at eight, or right after a deployment. Every step is timed, so you also notice when the shop just gets slower.</p></div>
       <figure><img loading="lazy" src="pictures/slowdown.webp" width="2880" height="1800" alt="Duration of the runs over time with a clear rise after a deployment"></figure>
     </div>
     <div class="row">
-      <div><h3>Connect your pipeline</h3><p>It asks FlowCheck after the deployment and gets one word: go, review or stop. The release report shows your pages before and after. If a release changes a page on purpose, say so in its tag, when you start the pipeline or in FlowCheck. A failure there then asks for a review instead of a stop. What happens after a stop is up to you. The example for GitLab CI contains the rollback.</p></div>
+      <div><h3>Connect your pipeline</h3><p>After each deployment, your pipeline asks FlowCheck and gets a one-word answer: go, review or stop. The release report shows your pages before and after. Changing a page on purpose? Announce it in the release tag, when you start the pipeline, or in FlowCheck. If that journey then fails, you get a review instead of a stop. What happens after a stop is up to you. The GitLab CI example includes a rollback.</p></div>
       <pre tabindex="0"><span>$ ./deploy.sh</span>
 Version 2.4.0 is live
 FlowCheck: PENDING
@@ -400,21 +400,21 @@ FlowCheck: PENDING
 <b>FlowCheck: GO</b></pre>
     </div>
     <div class="row">
-      <div><h3>See what your customers see</h3><p>The last successful run beside the failed one, with the step and the reason. Your team gets the message by email, Slack, Teams, Mattermost or webhook.</p></div>
+      <div><h3>See what your customers see</h3><p>Compare the failed run with the last successful one and see which step broke and why. Your team is notified by email, Slack, Teams, Mattermost or webhook.</p></div>
       <figure><img loading="lazy" src="pictures/failure.webp" width="2880" height="1800" alt="A failed run with its cause and a comparison of two pictures"></figure>
     </div>
     <div class="row">
-      <div><h3>Look back at the week</h3><p>Outages, slow phases and your deployments share one timeline. When something broke minutes after a new version, FlowCheck says so.</p></div>
+      <div><h3>Look back at the week</h3><p>See outages, slowdowns and deployments on one timeline. If something broke shortly after a new version went live, FlowCheck points it out.</p></div>
       <figure><img loading="lazy" src="pictures/week.webp" width="2880" height="1800" alt="The last seven days: two outages started shortly after a deployment"></figure>
     </div>
     <div class="row">
-      <div><h3>Show how the month went</h3><p>How many checks were successful, how often FlowCheck looked, and which outages there were. One view is for your customers, one for your team. Print it or save it as a PDF.</p></div>
+      <div><h3>Share a monthly report</h3><p>See how many checks passed, how much of the month was monitored, and when there were outages. There is one version for your customers and one for your team. Print it or save it as a PDF.</p></div>
       <figure><img loading="lazy" src="pictures/month.webp" width="2880" height="1800" alt="Report of one month with the share of successful checks for each scenario"></figure>
     </div>
   </section>
 
   <section class="tour" id="tour">
-    <h2>The whole tour in under five minutes.</h2>
+    <h2>The full tour in under five minutes.</h2>
     <div class="tour-parts">
     <video controls muted playsinline preload="none" width="1600" height="1124" poster="pictures/tour.webp" src="flowcheck-tour.mp4" aria-label="Tour through FlowCheck with captions"></video>
     <details><summary>Jump to a chapter</summary>
@@ -450,12 +450,12 @@ FlowCheck: PENDING
   </section>
 
   <section>
-    <h2>Runs on your side.</h2>
+    <h2>Runs on your own infrastructure.</h2>
     <dl>
-      <div><dt>Your data stays with you</dt><dd>FlowCheck starts with Docker on your own computer or server. Credentials are stored encrypted and never shown again.</dd></div>
-      <div><dt>Every team sees its own projects</dt><dd>Organizations keep customers or departments apart. Sign in with Keycloak or Authentik and choose from three roles.</dd></div>
+      <div><dt>Your data stays with you</dt><dd>FlowCheck runs in Docker on your own computer or server. Credentials are stored encrypted and never shown again.</dd></div>
+      <div><dt>Every team sees its own projects</dt><dd>Use organizations to keep customers or departments separate. Sign in with Keycloak or Authentik and assign one of three roles.</dd></div>
       <div><dt>AI is optional</dt><dd>Checks always run without it. If you use the assistant, your description and the pages it visits are sent to the provider you chose.</dd></div>
-      <div><dt>Good to know</dt><dd>Checks use Chromium. Uploads use small test files that FlowCheck creates. Browser dialogs cannot be recorded yet.</dd></div>
+      <div><dt>Good to know</dt><dd>Checks run in Chromium. For file uploads, FlowCheck creates small test files. Browser dialogs cannot be recorded yet.</dd></div>
     </dl>
     <div class="actions"><a class="button" href="inside.html">See how it works inside</a></div>
   </section>

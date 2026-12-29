@@ -167,7 +167,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   <section class="beat" id="deployments" data-ground="#fbeac4">
     <div class="kicker"><b>Backend</b><span>Deployments</span></div>
     <h2>The pipeline speaks first.</h2>
-    <p>FlowCheck does not guess when you deploy. Your pipeline pauses the monitors, deploys and resumes them. At the pause, FlowCheck notes how long each journey usually takes, so it can compare later.</p>
+    <p>FlowCheck does not guess when you deploy. Your pipeline pauses the monitors, deploys and resumes them. When the pause begins, FlowCheck notes how long each journey usually takes, so it can compare later.</p>
     <div class="detail"><img loading="lazy" src="inside/deployments.svg" width="640" height="600" alt="The pipeline pauses the monitors, deploys and resumes them. The usual duration is the median of the last five good runs."></div>
   </section>
   <section class="beat" id="runs" data-ground="#e8edfb">
@@ -186,12 +186,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
     <div class="kicker"><b>Redis</b></div>
     <h2>Redis is only the waiting room.</h2>
     <p>Every organization has its own list, so a runner can be limited to one of them. If Redis loses the queue, PostgreSQL still knows every run and closes those that never started. On a server, Redis keeps nothing on disk.</p>
-    <div class="detail"><img loading="lazy" src="inside/queue.svg" width="640" height="600" alt="Jobs wait in one list per organization until a runner has a free place."></div>
+    <div class="detail"><img loading="lazy" src="inside/queue.svg" width="640" height="600" alt="Jobs wait in one list per organization until a runner has a free slot."></div>
   </section>
   <section class="beat" id="guard" data-ground="#e8edfb">
     <div class="kicker"><b>Runner</b><span>Address</span></div>
     <h2>Before the browser, a look at the address.</h2>
-    <p>Whoever can enter an address could also try an internal one. The runner resolves the name first and refuses private and local addresses. The browser connects through the same check, so redirects and everything a page loads are covered too.</p>
+    <p>Anyone who can enter an address could also try an internal one. The runner resolves the name first and refuses private and local addresses. The browser connects through the same check, so redirects and everything a page loads are covered too.</p>
     <div class="detail"><img loading="lazy" src="inside/guard.svg" width="640" height="600" alt="The address of the shop passes all checks. An intranet address is refused."></div>
   </section>
   <section class="beat" id="search" data-ground="#f9d9db">
@@ -204,8 +204,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   <section class="beat" id="evidence" data-ground="#f9d9db">
     <div class="kicker"><b>Runner</b><span>Evidence</span></div>
     <h2>Proof must not cost time.</h2>
-    <p>Pictures show what the customer saw. Waiting for images and taking the picture is left out of the measured time. Errors of the page help to explain a failure, but they never decide about it.</p>
-    <div class="detail"><img loading="lazy" src="inside/evidence.svg" width="640" height="600" alt="Time line of a run. Only the steps count as measured time, the pictures do not."></div>
+    <p>Pictures show what the customer saw. Waiting for images and taking the picture is left out of the measured time. Page errors help explain a failure, but they never determine the result.</p>
+    <div class="detail"><img loading="lazy" src="inside/evidence.svg" width="640" height="600" alt="Timeline of a run. Only the steps count as measured time, the pictures do not."></div>
   </section>
   <section class="beat" id="delivery" data-ground="#f9d9db">
     <div class="kicker"><b>Runner</b><span>Delivery</span></div>
@@ -222,7 +222,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   <section class="beat" id="decision" data-ground="#f9d9db">
     <div class="kicker"><b>Backend</b><span>Go or stop</span></div>
     <h2>Go or stop? Fixed rules decide.</h2>
-    <p>After a deployment, FlowCheck says in one word whether the new version can stay: Go, Review or Stop. This is the release decision. No AI is involved, and only journeys you marked as required can stop a release. If a change was announced for this release, the failure of that journey asks for a review instead. The rollback itself is done by your pipeline.</p>
+    <p>After a deployment, FlowCheck says in one word whether the new version can stay: Go, Review or Stop. This is the release decision. No AI is involved, and only journeys you marked as required can stop a release. If a change was announced for this release, a failure of that journey leads to a review instead. The rollback itself is done by your pipeline.</p>
     <div class="detail"><img loading="lazy" src="inside/decision.svg" width="640" height="600" alt="Four rules in a fixed order. The first one applies, so the decision is Stop and the pipeline rolls back."></div>
   </section>
   <section class="beat" id="session" data-ground="#fbeac4">
@@ -234,7 +234,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   <section class="beat" id="boundaries" data-ground="#d9f0e2">
     <div class="kicker"><span>The whole picture</span></div>
     <h2>What is not connected matters too.</h2>
-    <p>The runner opens foreign websites. That is why it has no way to PostgreSQL and no database password. The recorder does not reach Redis either. On a server, separate networks enforce this.</p>
+    <p>The runner opens external websites. That is why it has no way to PostgreSQL and no database password. The recorder does not reach Redis either. On a server, separate networks enforce this.</p>
     <noscript><img src="inside/boundaries.svg" width="828" height="736" alt="Map of FlowCheck. There is no connection from the runner to PostgreSQL and none from the recorder to Redis."></noscript>
   </section>
   </div>
@@ -247,7 +247,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
       <thead><tr><th scope="col">FlowCheck does this</th><th scope="col">Instead of this</th><th scope="col">Because</th></tr></thead>
       <tbody>
       <tr><th scope="row">PostgreSQL keeps runs apart</th><td>A lock in Redis</td><td>It would be a second truth beside the database and would disappear with Redis.</td></tr>
-      <tr><th scope="row">The backend compares pictures after the run</th><td>Comparing in the runner</td><td>It would occupy a place for runs and slow down the ones beside it.</td></tr>
+      <tr><th scope="row">The backend compares pictures after the run</th><td>Comparing in the runner</td><td>It would take up a slot for runs and slow down the others.</td></tr>
       <tr><th scope="row">Other features must all lead to the same element</th><td>A score for similar elements</td><td>Its result is hard to predict and hard to explain.</td></tr>
       <tr><th scope="row">A changed element is reported</th><td>Repairing the step automatically</td><td>Wrong repairs would add up without anybody noticing.</td></tr>
       <tr><th scope="row">The runner calculates one-time codes</th><td>Inserting them in the backend</td><td>A code is valid for about 30 seconds and would often expire in the queue.</td></tr>
@@ -258,7 +258,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
     </table>
   </section>
   <section>
-    <h2>Built with known parts.</h2>
+    <h2>Built with proven parts.</h2>
     <dl>
       <div><dt>Frontend</dt><dd>Nuxt and Vue, with its own server for sessions</dd></div>
       <div><dt>Backend</dt><dd>Java and Spring Boot</dd></div>
