@@ -189,9 +189,9 @@ export function events(time) {
 }
 
 const RULES = [
-  ['A required journey failed?', 'Stop', RED],
+  ['A required journey failed unexpectedly?', 'Stop', RED],
   ['Anything still being checked?', 'Pending', SOFT],
-  ['Slower, unstable or not checked?', 'Review', AMBER],
+  ['Expected, slower, unstable, not checked?', 'Review', AMBER],
   ['None of these', 'Go', GREEN],
 ]
 

@@ -389,7 +389,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
       <figure><img loading="lazy" src="pictures/slowdown.webp" width="2880" height="1800" alt="Duration of the runs over time with a clear rise after a deployment"></figure>
     </div>
     <div class="row">
-      <div><h3>Connect your pipeline</h3><p>It asks FlowCheck after the deployment and gets one word: go, review or stop. The release report shows your pages before and after. What happens after a stop is up to you. The example for GitLab CI contains the rollback.</p></div>
+      <div><h3>Connect your pipeline</h3><p>It asks FlowCheck after the deployment and gets one word: go, review or stop. The release report shows your pages before and after. If a release changes a page on purpose, say so in its tag, when you start the pipeline or in FlowCheck. A failure there then asks for a review instead of a stop. What happens after a stop is up to you. The example for GitLab CI contains the rollback.</p></div>
       <pre tabindex="0"><span>$ ./deploy.sh</span>
 Version 2.4.0 is live
 FlowCheck: PENDING
@@ -437,13 +437,13 @@ FlowCheck: PENDING
       <li><button type="button" data-at="166.6"><span>2:46</span>Ignore an area</button></li>
       <li><button type="button" data-at="184.7"><span>3:04</span>Inform the team</button></li>
       <li><button type="button" data-at="198.3"><span>3:18</span>Judge a release</button></li>
-      <li><button type="button" data-at="219.0"><span>3:39</span>Plan maintenance</button></li>
-      <li><button type="button" data-at="228.6"><span>3:48</span>Reuse steps</button></li>
-      <li><button type="button" data-at="235.6"><span>3:55</span>Keep secrets</button></li>
-      <li><button type="button" data-at="246.2"><span>4:06</span>See business health</button></li>
-      <li><button type="button" data-at="254.8"><span>4:14</span>Report to customers</button></li>
-      <li><button type="button" data-at="267.7"><span>4:27</span>Assign roles</button></li>
-      <li><button type="button" data-at="273.9"><span>4:33</span>Keep the overview</button></li>
+      <li><button type="button" data-at="230.4"><span>3:50</span>Plan maintenance</button></li>
+      <li><button type="button" data-at="240.0"><span>4:00</span>Reuse steps</button></li>
+      <li><button type="button" data-at="247.1"><span>4:07</span>Keep secrets</button></li>
+      <li><button type="button" data-at="257.6"><span>4:17</span>See business health</button></li>
+      <li><button type="button" data-at="266.2"><span>4:26</span>Report to customers</button></li>
+      <li><button type="button" data-at="279.1"><span>4:39</span>Assign roles</button></li>
+      <li><button type="button" data-at="285.3"><span>4:45</span>Keep the overview</button></li>
     </ol>
     </details>
     </div>

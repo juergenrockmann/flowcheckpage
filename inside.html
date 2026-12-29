@@ -222,7 +222,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   <section class="beat" id="decision" data-ground="#f9d9db">
     <div class="kicker"><b>Backend</b><span>Go or stop</span></div>
     <h2>Go or stop? Fixed rules decide.</h2>
-    <p>After a deployment, FlowCheck says in one word whether the new version can stay: Go, Review or Stop. This is the release decision. No AI is involved, and only journeys you marked as required can stop a release. The rollback itself is done by your pipeline.</p>
+    <p>After a deployment, FlowCheck says in one word whether the new version can stay: Go, Review or Stop. This is the release decision. No AI is involved, and only journeys you marked as required can stop a release. If a change was announced for this release, the failure of that journey asks for a review instead. The rollback itself is done by your pipeline.</p>
     <div class="detail"><img loading="lazy" src="inside/decision.svg" width="640" height="600" alt="Four rules in a fixed order. The first one applies, so the decision is Stop and the pipeline rolls back."></div>
   </section>
   <section class="beat" id="session" data-ground="#fbeac4">
